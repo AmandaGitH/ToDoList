@@ -1,0 +1,21 @@
+{
+  "name": "todolist",
+  "version": "1.0.0",
+  "description": "Exercício Express+EJS",
+  "main": "app.js",
+  "scripts": {
+    "dev": "nodemon app.js",
+    "start": "node app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Ronaldo Borges",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "latest",
+    "express": "latest",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "latest"
+  }
+}

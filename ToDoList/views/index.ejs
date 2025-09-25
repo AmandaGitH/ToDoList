@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToDoList — Versão Tailwind ++</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+                400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+                800: '#3730a3', 900: '#312e81'
+              }
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="stylesheet" href="/styles.css" />
+
+    <!-- Ícones-->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+
+  <%
+    // Dados vindos do servidor
+    const list = Array.isArray(tasks) ? tasks : [];
+    const completedCount = list.filter(t => t.completed).length;
+    const total = list.length;
+    const left = total - completedCount;
+    const pct = total ? Math.round((completedCount / total) * 100) : 0;
+  %>
+
+  <body class="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-slate-900 transition-colors">
+    <header class="relative overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 opacity-60 blur-3xl" aria-hidden="true">
+        <div class="absolute -top-24 -left-24 h-64 w-64 rounded-full bg-brand-300/40 dark:bg-brand-700/30"></div>
+        <div class="absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-fuchsia-300/40 dark:bg-fuchsia-700/30"></div>
+      </div>
+      <div class="mx-auto w-full max-w-2xl px-4 pt-8 pb-2 relative z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="grid place-items-center h-10 w-10 rounded-xl bg-white/80 shadow-soft border border-slate-100 backdrop-blur-xs dark:bg-slate-800/60 dark:border-slate-700">
+              <i data-lucide="check-square" class="w-5 h-5 text-brand-700 dark:text-brand-300"></i>
+            </div>
+            <div>
+              <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">ToDoList</h1>
+              <p class="text-slate-500 dark:text-slate-400 text-sm">Organize suas tarefas com estilo</p>
+            </div>
+          </div>
+          <button id="themeToggle" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-700 hover:bg-white shadow-soft backdrop-blur-xs dark:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Tema</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="py-6">
+      <div class="mx-auto w-full max-w-2xl px-4">
+        <div class="rounded-2xl border border-slate-100 bg-white/80 shadow-glass backdrop-blur-xs dark:bg-slate-900/60 dark:border-slate-700">
+          <div class="p-5 md:p-6">
+            <form action="/add" method="post" class="flex flex-col gap-3 md:flex-row md:items-center">
+              <div class="flex flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 shadow-inner focus-within:ring-4 focus-within:ring-brand-100 dark:border-slate-700 dark:bg-slate-800/60">
+                <i data-lucide="plus" class="w-5 h-5 text-brand-600"></i>
+                <input name="title" required placeholder="Adicionar nova tarefa..."
+                       class="w-full bg-transparent py-2 text-slate-800 placeholder-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500" />
+              </div>
+              <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-white font-medium hover:bg-brand-700 active:scale-[.99] focus:outline-none focus:ring-4 focus:ring-brand-200" type="submit">
+                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                <span>Adicionar</span>
+              </button>
+            </form>
+
+            <!-- filtros, busca e ordenação -->
+            <div class="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50/60 dark:border-slate-700 dark:bg-slate-800/40">
+                <button id="filterAll" class="filter-tab data-[active=true]:bg-white data-[active=true]:text-slate-900 data-[active=true]:shadow-sm text-slate-600 text-sm px-3 py-1.5 rounded-lg transition dark:data-[active=true]:bg-slate-900 dark:data-[active=true]:text-slate-100 dark:text-slate-300">Todas</button>
+                <button id="filterActive" class="filter-tab text-slate-600 text-sm px-3 py-1.5 rounded-lg transition dark:text-slate-300">Ativas</button>
+                <button id="filterCompleted" class="filter-tab text-slate-600 text-sm px-3 py-1.5 rounded-lg transition dark:text-slate-300">Concluídas</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-3 py-2 shadow-inner dark:border-slate-700 dark:bg-slate-800/60">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                  <input id="searchInput" type="search" placeholder="Buscar..." class="w-44 bg-transparent py-1.5 text-sm focus:outline-none text-slate-700 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500" />
+                </div>
+                <select id="sortSelect" class="rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-700 hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+                  <option value="created-desc">Mais recentes</option>
+                  <option value="created-asc">Mais antigas</option>
+                  <option value="alpha-asc">A–Z</option>
+                  <option value="alpha-desc">Z–A</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Lista de tarefas -->
+            <div class="mt-4 rounded-xl border border-slate-100 overflow-hidden dark:border-slate-700">
+              <ul id="todoList" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <% if (list.length) { list.forEach(t => { %>
+                  <li class="todo-item">
+                    <div class="group flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                      <form action="/toggle/<%= t.id %>" method="post" class="inline-flex items-center gap-3 select-none">
+                        <input type="checkbox" class="size-4 rounded-md border-slate-300 text-brand-600 focus:ring-brand-300 dark:border-slate-600" <%= t.completed ? 'checked' : '' %> onchange="this.form.submit()" />
+                        <span class="todo-title text-slate-800 dark:text-slate-100 <%= t.completed ? 'line-through opacity-60' : '' %>"><%- t.title %></span>
+                      </form>
+                      <div class="flex items-center gap-1 opacity-80">
+                        <form action="/delete/<%= t.id %>" method="post">
+                          <button class="rounded-lg px-2.5 py-2 hover:bg-rose-50 text-rose-600 dark:hover:bg-rose-950/40" title="Excluir">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </div>
+                  </li>
+                <% }) } %>
+              </ul>
+
+              <!-- tiver vazio -->
+              <div id="emptyState" class="<%= total ? 'hidden' : '' %> py-12 grid place-items-center text-center">
+                <div class="flex flex-col items-center gap-3 text-slate-400 dark:text-slate-500">
+                  <i data-lucide="inbox" class="w-8 h-8"></i>
+                  <p class="text-sm">Nenhuma tarefa por aqui… que tal criar uma agora?</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 grid gap-3 md:grid-cols-2 md:items-center">
+              <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="inline-block size-2 rounded-full bg-brand-600"></span>
+                  <span id="itemsLeft"><%= left %></span>
+                  <span>tarefas ativas</span>
+                </div>
+                <div class="ml-4 hidden sm:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span>Total:</span><span id="totalCount"><%= total %></span>
+                  <span class="ml-2">Concluídas:</span><span id="completedCount"><%= completedCount %></span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between md:justify-end gap-3">
+                <div class="w-40 h-2 rounded-full bg-slate-100 overflow-hidden dark:bg-slate-800">
+                  <div id="progressBar" class="h-full w-[<%= pct %>%] bg-brand-500 transition-[width] duration-300" style="width:<%= pct %>%"></div>
+                </div>
+                <form action="/clear-completed" method="post">
+                  <button class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800" type="submit">
+                    <i data-lucide="check-check" class="w-4 h-4"></i>
+                    <span>Limpar concluídas</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p class="text-center text-xs text-slate-400 mt-4">
+          Feito com <strong class="text-slate-500 dark:text-slate-300">Tailwind (CDN)</strong>
+        </p>
+      </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="/client.js"></script>
+  </body>
+</html>

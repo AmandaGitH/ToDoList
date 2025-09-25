@@ -1,0 +1,22 @@
+[
+  {
+    "id": 3,
+    "title": "Estudar JavaScript",
+    "completed": true
+  },
+  {
+    "id": "747d49ec-fc68-4cef-b639-ccae86f2f096",
+    "title": "Explicar pq o \"import...from\" não funcionou.",
+    "completed": false
+  },
+  {
+    "id": "1adb127a-1161-4e73-9886-f95a2a95c314",
+    "title": "Tailwind + React",
+    "completed": false
+  },
+  {
+    "id": "04f16ba4-cf17-49ce-8236-f581712ccf38",
+    "title": "Nuvem",
+    "completed": false
+  }
+]
